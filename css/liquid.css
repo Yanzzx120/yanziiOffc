@@ -1,0 +1,90 @@
+/* ===== liquid.css — tema LIQUID GLASS (kaca cair: blur + saturasi, highlight tepi, pantulan lembut) ===== */
+:root{
+  --lg-blur:22px; --lg-sat:180%;
+  --lg-fill:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 55%,rgba(255,255,255,.11));
+  --lg-fill-strong:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.10) 55%,rgba(255,255,255,.16));
+  --lg-edge:rgba(255,255,255,.34);
+  --lg-shadow:0 10px 34px rgba(4,8,30,.38),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.10),inset 0 0 22px rgba(255,255,255,.05);
+  --lg-acc:linear-gradient(135deg,rgba(96,165,250,.95),rgba(167,139,250,.95) 55%,rgba(244,114,182,.95));
+  --bg0:#070a1c;--tx:#f1f5ff;--mut:#b4c0dc;
+  --card:rgba(255,255,255,.10);--inp:rgba(255,255,255,.09);--deep:rgba(12,18,52,.55);
+  --bd:rgba(255,255,255,.30);--bd2:rgba(255,255,255,.22);--line:rgba(255,255,255,.22);--k:rgba(255,255,255,.30);
+  --glow:rgba(120,160,255,.28);--acc:var(--lg-acc);--r:22px;
+}
+html{background:#070a1c!important}
+html::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(520px 420px at 8% 6%,rgba(56,130,255,.55),transparent 62%),
+   radial-gradient(560px 460px at 96% 14%,rgba(168,85,247,.48),transparent 62%),
+   radial-gradient(620px 500px at 12% 96%,rgba(236,72,153,.40),transparent 62%),
+   radial-gradient(560px 460px at 92% 92%,rgba(20,200,220,.38),transparent 62%),
+   linear-gradient(160deg,#0a1030,#120a2e 55%,#071a2e)!important;
+  background-size:auto!important;-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important;translate:none!important}
+html::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:46vmax;height:46vmax;left:-12vmax;top:18vh;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,rgba(120,180,255,.30),rgba(180,120,255,.14) 55%,transparent 70%);}
+body{background:transparent!important;color:var(--tx)}
+
+/* ---------- permukaan kaca ---------- */
+.card,.panel,.tool-card,.stat,.cat-card,.chip,.service-card,.skill-category,.content-card,.contact-form,.contact-info,.about-text,
+.chat-wrapper,.chat-container,.receipt,.modal-content,.dropdown-list,.copy-line,.upload-progress,.tag,.nb-btn,.seg,.badge,.fx-toast,
+.social-links a,.nav-menu,.nav-button,.back-button,.btn.ghost,.msg,.pcard,.prod,.item,.product,.box,.glass{
+  background:var(--lg-fill)!important;border:1px solid var(--lg-edge)!important;border-radius:var(--r);
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));
+  box-shadow:var(--lg-shadow)!important;color:var(--tx)}
+.tool-card:hover,.cat-card:hover,.service-card:hover,.nb-btn:hover{background:var(--lg-fill-strong)!important;transform:translateY(-2px)}
+.card,.panel{border-radius:26px}
+.badge,.nb-btn.yel,.seg button.on,.chip.on,.tag.on{background:var(--lg-acc)!important;border-color:rgba(255,255,255,.5)!important;color:#fff!important}
+.nb-btn.dark{background:var(--lg-fill-strong)!important}
+.msg.err{background:linear-gradient(135deg,rgba(248,113,113,.28),rgba(248,113,113,.10))!important}
+.msg.ok{background:linear-gradient(135deg,rgba(74,222,128,.28),rgba(74,222,128,.10))!important}
+
+/* ---------- input ---------- */
+input,textarea,select,.inp,.form-group input,.form-group textarea,.chat-input-area textarea{
+  background:rgba(255,255,255,.08)!important;color:var(--tx)!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:16px!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 18px rgba(0,0,0,.12)}
+input:focus,textarea:focus,select:focus,.inp:focus{border-color:rgba(255,255,255,.7)!important;box-shadow:0 0 0 3px rgba(130,170,255,.35),inset 0 1px 0 rgba(255,255,255,.5)!important;outline:0}
+input::placeholder,textarea::placeholder{color:rgba(220,230,255,.55)}
+select option{background:#121a3d;color:#fff}
+
+/* ---------- tombol utama ---------- */
+.btn,button.btn,.nb-btn.pri,.buy,.btn-buy,button[type=submit]{border-radius:16px}
+.btn:not(.ghost),button.pri,.buy,.btn-buy{background:var(--lg-acc)!important;border:1px solid rgba(255,255,255,.5)!important;color:#fff!important;
+  box-shadow:0 8px 24px rgba(120,100,255,.38),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 8px rgba(0,0,0,.12)!important}
+
+/* ---------- menu pill (bentuk & tombol tetap, hanya jadi kaca) ---------- */
+#siteNav.pill{background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.38)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+  box-shadow:0 10px 32px rgba(4,8,30,.40),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.12)!important;z-index:9000}
+#siteNav.pill a{color:#e6ecff}
+#siteNav.pill a.on{background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.14))!important;color:#fff;border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 4px 16px rgba(80,120,255,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+#siteNav.pill a.out-link{color:#fecdd3}
+
+/* ---------- dialog / modal ---------- */
+dialog{background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.08))!important;color:var(--tx);border:1px solid var(--lg-edge)!important;border-radius:28px;
+  -webkit-backdrop-filter:blur(34px) saturate(190%);backdrop-filter:blur(34px) saturate(190%);box-shadow:0 24px 70px rgba(2,4,20,.55),inset 0 1px 0 rgba(255,255,255,.6)}
+dialog::backdrop,.modal-bg{background:rgba(6,10,30,.45)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* ---------- jam di atas, FAB, pemuat ---------- */
+#fxLoader{background:radial-gradient(700px 500px at 20% 15%,rgba(56,130,255,.45),transparent 60%),radial-gradient(700px 500px at 85% 90%,rgba(236,72,153,.35),transparent 60%),#070a1c!important}
+#fxFab{bottom:calc(98px + env(safe-area-inset-bottom,0px))!important;right:12px!important}
+#fxFab a,#fxFab button{background:var(--lg-fill-strong)!important;border:1px solid var(--lg-edge)!important;color:#fff;
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:var(--lg-shadow)!important}
+#fxFab a.wa{background:linear-gradient(135deg,rgba(34,197,94,.75),rgba(16,185,129,.55))!important}
+.fx-bar{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.25)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+::selection{background:rgba(130,170,255,.45)}
+@media (prefers-reduced-motion:reduce){html::after{animation:none}}
+
+/* ---------- penyempurnaan ---------- */
+.art{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;border-bottom:1px solid rgba(255,255,255,.22)}
+.pcard .bd,.pcard .info,.pcard .b,.pcard .body{background:transparent!important}
+#siteClock{margin:10px 0 14px!important}
+#siteClock .sc{background:var(--lg-fill-strong)!important;border:1px solid var(--lg-edge)!important;color:#fff!important;
+  -webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;box-shadow:var(--lg-shadow)!important}
+#siteClock .tm{color:#bae6fd!important}
+.stat,.card{overflow:hidden}
+/* kartu kategori: tumpukan 3 ikon tidak boleh ikut gaya label stok (.stk) milik halaman toko */
+.cat-card .e.stk{flex-wrap:nowrap!important;justify-content:flex-start!important;gap:0!important;min-height:0!important;font-size:0}
+.cat-card{min-width:0}
+body::after{content:"";display:block;height:92px}

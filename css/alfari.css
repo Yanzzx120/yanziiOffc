@@ -1,0 +1,105 @@
+/* ===== alfari.css — pola grid latar, scrollbar kustom, transisi halaman (tirai) ===== */
+
+/* ---- 1. pola grid latar belakang ---- */
+html::before{
+  content:"";position:fixed;left:0;right:0;top:-80px;bottom:-40px;z-index:-1;pointer-events:none;
+  translate:0 var(--gy,0px);opacity:calc(.8 + var(--vel,0)*.2);transition:opacity .4s;will-change:translate,opacity;
+  background-image:
+    linear-gradient(rgba(56,189,248,.20) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(56,189,248,.20) 1px,transparent 1px),
+    linear-gradient(rgba(56,189,248,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(56,189,248,.08) 1px,transparent 1px);
+  background-size:40px 40px,40px 40px,10px 10px,10px 10px;
+  -webkit-mask-image:radial-gradient(ellipse 120% 100% at 50% 40%,#000 40%,rgba(0,0,0,.35) 100%);
+          mask-image:radial-gradient(ellipse 120% 100% at 50% 40%,#000 40%,rgba(0,0,0,.35) 100%);
+}
+
+/* ---- 2. scrollbar kustom ---- */
+html{scroll-behavior:smooth}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:#060b16;border-left:1px solid rgba(56,189,248,.12)}
+::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#38bdf8,#2563eb);
+  border-radius:99px;border:2px solid #060b16;
+  box-shadow:0 0 10px rgba(56,189,248,.5);
+}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7dd3fc,#3b82f6)}
+::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,#bae6fd,#60a5fa)}
+::-webkit-scrollbar-corner{background:#060b16}
+/* Chrome 121+ mengabaikan ::-webkit-scrollbar bila scrollbar-color diisi → netralkan, khusus Firefox tetap dipakai */
+*{scrollbar-color:auto;scrollbar-width:auto}
+@supports (-moz-appearance:none){
+  *{scrollbar-color:#38bdf8 #060b16;scrollbar-width:thin}
+}
+
+/* ---- 3. transisi halaman: tirai bergaris ---- */
+#ptCurtain{position:fixed;inset:0;z-index:100000;display:flex;pointer-events:none}
+#ptCurtain i{
+  flex:1;height:100%;display:block;
+  background:linear-gradient(180deg,#0a1f3d,#060b16);
+  border-right:1px solid rgba(56,189,248,.18);
+  transform:scaleY(0);transform-origin:bottom;
+  transition:transform .5s cubic-bezier(.76,0,.24,1);
+  transition-delay:calc(var(--i)*.055s);
+}
+#ptCurtain i:last-child{border-right:0}
+/* tutup (saat pindah halaman) */
+#ptCurtain.cover i{transform:scaleY(1);transform-origin:bottom}
+/* halaman baru: mulai tertutup, lalu terbuka ke atas */
+#ptCurtain.start i{transform:scaleY(1);transition:none}
+#ptCurtain.open i{transform:scaleY(0);transform-origin:top;transition:transform .55s cubic-bezier(.76,0,.24,1);transition-delay:calc(var(--i)*.055s)}
+/* garis cahaya di tepi tirai */
+#ptCurtain i::after{content:"";position:absolute;left:0;right:0;height:2px;bottom:0;background:#38bdf8;box-shadow:0 0 14px #38bdf8;opacity:0}
+#ptCurtain.cover i::after{opacity:.0}
+
+/* fade lama dimatikan karena sudah digantikan tirai */
+body.fx-leave{opacity:1!important;transform:none!important;transition:none!important}
+
+@media(prefers-reduced-motion:reduce){
+  html::before{animation:none}
+  html{scroll-behavior:auto}
+  #ptCurtain{display:none}
+}
+
+/* indikator scroll kustom (terlihat juga di HP, yang scrollbar aslinya tersembunyi) */
+#ptProg{position:fixed;left:0;top:0;height:3px;width:100%;z-index:99997;pointer-events:none;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#0284c7,#38bdf8,#818cf8);box-shadow:0 0 10px #38bdf8}
+#ptBar{position:fixed;right:3px;top:0;width:calc(5px + var(--vel,0)*5px);border-radius:99px;z-index:99996;pointer-events:none;opacity:0;transition:opacity .35s;background:linear-gradient(180deg,#7dd3fc,#2563eb);box-shadow:0 0 12px rgba(56,189,248,.8)}
+#ptBar.on{opacity:.95}
+@media(prefers-reduced-motion:reduce){#ptProg{transition:none}}
+
+/* ---- efek scroll: kartu & judul muncul dengan blur + naik + sedikit membesar ---- */
+.fx-in{
+  transform:translateY(36px) scale(.96);
+  transition:opacity .7s ease,transform .75s cubic-bezier(.2,.9,.25,1.08),filter .7s ease,box-shadow .25s,scale .18s;
+  transition-delay:var(--d,0s),var(--d,0s),var(--d,0s),0s,0s;
+}
+.fx-in.show{filter:none}
+.pt-r{opacity:0;translate:0 30px;
+  transition:opacity .7s ease,translate .75s cubic-bezier(.2,.9,.25,1.08),filter .7s ease;transition-delay:var(--d,0s)}
+.pt-r.in{opacity:1;translate:0 0;filter:none}
+.hero img{translate:0 var(--py,0px)}
+
+@media(prefers-reduced-motion:reduce){.fx-in,.pt-r{opacity:1;filter:none;transform:none;translate:none}}
+
+/* ---- menu: sidebar kiri memanjang ke bawah ---- */
+.nav-menu{
+  position:fixed!important;top:0;left:0;bottom:0;right:auto;width:min(290px,82vw)!important;max-width:none!important;margin:0!important;
+  display:flex!important;flex-direction:column;gap:8px;padding:14px 14px 22px!important;overflow-y:auto;overscroll-behavior:contain;
+  border-radius:0 22px 22px 0!important;border-left:0!important;z-index:99900!important;
+  background:linear-gradient(180deg,rgba(10,26,52,.98),rgba(6,11,22,.99))!important;box-shadow:12px 0 40px rgba(0,0,0,.55),0 0 30px rgba(56,189,248,.15)!important;
+  transform:translateX(-105%);visibility:hidden;transition:transform .42s cubic-bezier(.22,1,.36,1),visibility 0s .42s;
+}
+.nav-menu.open{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.22,1,.36,1),visibility 0s}
+.nav-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 12px;margin-bottom:4px;border-bottom:1px solid rgba(56,189,248,.22)}
+.nav-head b{font-size:19px;font-weight:800;color:#e6f3ff;text-shadow:0 0 16px rgba(56,189,248,.7)}
+.nav-x{width:34px;height:34px;border-radius:50%;border:2px solid rgba(125,211,252,.5);background:rgba(56,189,248,.1);color:#e0f2fe;font-size:15px;cursor:pointer;transition:transform .2s,background .2s}
+.nav-x:hover{background:rgba(56,189,248,.28);transform:rotate(90deg)}
+.nav-menu a{display:flex!important;align-items:center;gap:12px;opacity:0;translate:-22px 0;transition:opacity .35s,translate .4s cubic-bezier(.22,1,.36,1),background .2s,box-shadow .2s}
+.nav-menu.open a{opacity:1;translate:0 0;transition-delay:calc(var(--i,0)*.035s + .1s),calc(var(--i,0)*.035s + .1s),0s,0s}
+.nav-menu a .ic{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:10px;font-size:16px;background:rgba(56,189,248,.14)}
+.nav-menu a:hover{box-shadow:0 0 16px rgba(56,189,248,.35)}
+.nav-menu a.out-link{margin-top:auto}
+#navBack{position:fixed;inset:0;z-index:99890;background:rgba(2,8,20,.62);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#navBack.open{opacity:1;visibility:visible;transition:opacity .3s,visibility 0s}
+body.nav-lock{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.nav-menu,.nav-menu a{transition:none}}

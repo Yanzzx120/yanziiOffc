@@ -1,0 +1,44 @@
+/* theme.css — tema siang (data-theme="light"); malam = bawaan */
+#themeBtn{position:fixed;left:14px;bottom:14px;z-index:9999;width:46px;height:46px;border-radius:50%;border:2px solid var(--bd,#38bdf8);background:var(--card,#0b1424);color:inherit;font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.4);transition:transform .2s}
+#themeBtn:hover{transform:scale(1.1) rotate(18deg)}
+html.theme-anim *,html.theme-anim{transition:background-color .35s,color .35s,border-color .35s!important}
+html[data-theme="light"]{--bg0:#e9f0fa;--tx:#0f172a;--mut:#475569;--card:rgba(255,255,255,.88);--inp:rgba(15,23,42,.06);--deep:#dbe5f3;--bd:rgba(2,132,199,.7);--bd2:rgba(2,132,199,.3);--glow:rgba(2,132,199,.2);--y:#0284c7;color-scheme:light;background:radial-gradient(120% 80% at 50% 0%,#f8fbff,#dce8f8)!important}
+html[data-theme="light"] body::before{background:none!important}
+html[data-theme="light"] ::selection{background:#bae6fd;color:#0f172a}
+html[data-theme="light"] .brand,html[data-theme="light"] .brand-name,html[data-theme="light"] .stat b,html[data-theme="light"] .stat-item h3,html[data-theme="light"] .price,html[data-theme="light"] .total,html[data-theme="light"] .stat-item,html[data-theme="light"] .badge{color:var(--tx);text-shadow:none}
+html[data-theme="light"] h1.t,html[data-theme="light"] #hello,html[data-theme="light"] .about-header h1,html[data-theme="light"] .contact-header h1,html[data-theme="light"] .services-header h1,html[data-theme="light"] .skills-header h1,html[data-theme="light"] header.qh h1{color:var(--tx);-webkit-text-fill-color:var(--tx);text-shadow:none}
+html[data-theme="light"] .card,html[data-theme="light"] .panel,html[data-theme="light"] .pcard,html[data-theme="light"] .tool-card,html[data-theme="light"] .stat,html[data-theme="light"] .cat-card,html[data-theme="light"] .service-card,html[data-theme="light"] .skill-category,html[data-theme="light"] .content-card,html[data-theme="light"] .ord{box-shadow:0 10px 30px rgba(15,23,42,.14),0 0 0 1px var(--bd2)}
+html[data-theme="light"] .nb-btn{box-shadow:0 4px 14px rgba(15,23,42,.18)}
+html[data-theme="light"] .nb-btn.dark{background:linear-gradient(135deg,#0f172a,#0c4a6e);color:#e6eef8!important}
+html[data-theme="light"] .nb-btn.yel,html[data-theme="light"] .badge{color:#fff!important}
+html[data-theme="light"] .inp,html[data-theme="light"] input,html[data-theme="light"] textarea,html[data-theme="light"] select{color:var(--tx);box-shadow:inset 0 2px 6px rgba(15,23,42,.12)}
+html[data-theme="light"] select option{background:#fff;color:#0f172a}
+html[data-theme="light"] .inp::placeholder,html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder{color:rgba(15,23,42,.45)}
+html[data-theme="light"] .pf-empty{border-color:var(--bd2)}
+/* efek global */
+html[data-theme="light"] h1.sxg-h.sxg-h{-webkit-text-stroke-color:#64748b;background-image:linear-gradient(0deg,#0f172a calc(var(--f,1)*100%),transparent 0)!important}
+/* showcase index: bagian gelap jadi terang, panel terang jadi gelap */
+html[data-theme="light"] #sx{color:#0a0a0a}
+html[data-theme="light"] .sx-sec{background:#f4f7fb}
+html[data-theme="light"] .sx-hd{-webkit-text-stroke-color:#8a93a3;background-image:linear-gradient(0deg,#0a0a0a calc(var(--f,0)*100%),transparent 0)}
+html[data-theme="light"] .sx-hero .sx-hd{background-image:linear-gradient(180deg,#111827,#4b5563 70%,#111827);filter:drop-shadow(0 6px 0 rgba(15,23,42,.08))}
+html[data-theme="light"] .sx-pill{color:#0a0a0a;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#7c3aed,#ec4899,#fb923c) border-box}
+html[data-theme="light"] .sx-lt{background:#0b0f19;color:#eef1f6;box-shadow:0 -30px 60px rgba(15,23,42,.35)}
+html[data-theme="light"] .sx-lt .sx-hd{background-image:linear-gradient(0deg,#eef1f6 calc(var(--f,0)*100%),transparent 0)}
+html[data-theme="light"] .sx-lt .sx-pill{color:#fff;background:linear-gradient(#0b0f19,#0b0f19) padding-box,linear-gradient(90deg,#7c3aed,#ec4899,#fb923c) border-box}
+html[data-theme="light"] .sx-li,html[data-theme="light"] .sx-li:last-child{border-color:#2a3142}
+html[data-theme="light"] .sx-li p{color:#9aa3b2}
+html[data-theme="light"] .sx-c{background:#fff;border-color:#9aa0aa;box-shadow:0 0 0 5px #f4f7fb,0 0 0 6.5px #9aa0aa}
+html[data-theme="light"] .sx-b{background:#fff;border-color:#9aa0aa;box-shadow:0 14px 30px rgba(15,23,42,.18)}
+html[data-theme="light"] .sx-ft{background:#f4f7fb;color:#0a0a0a}html[data-theme="light"] .sx-ft nav a{color:#334155}
+html[data-theme="light"] .pf-roll .pf{box-shadow:0 14px 30px rgba(15,23,42,.25)}
+html[data-theme="light"] .pf{background:rgba(255,255,255,.7);border-color:var(--bd2)}
+
+html[data-theme="light"] #siteNav.pill{background:rgba(255,255,255,.82)!important;border-color:rgba(2,132,199,.45)!important}
+html[data-theme="light"] #siteNav.pill a{color:#0f172a}
+html[data-theme="light"] #siteNav.pill a.on{background:linear-gradient(135deg,#0284c7,#2563eb)!important;color:#fff;border-color:transparent}
+html[data-theme="light"] #siteNav.pill a.out-link{color:#be123c}
+html[data-theme="light"] #toTop{background:#0284c7;color:#fff}
+#pl{color:#fff}
+#fxFab button{background:#0b1424;color:#fff;border-color:#38bdf8}
+html[data-theme="light"] #fxFab button{background:#0284c7;color:#fff;border-color:#0369a1}
