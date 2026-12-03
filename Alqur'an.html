@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<script src="js/shell.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Al-Qur'an Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Amiri&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="css/neo.css">
+<link rel="stylesheet" href="css/neo-quran.css">
+<link rel="stylesheet" href="css/nebula.css?v=14">
+<link rel="stylesheet" href="css/fx.css?v=15">
+<link rel="stylesheet" href="css/alfari.css?v=14">
+<script src="js/pagefx.js?v=15"></script>
+<script src="js/lenis-init.js?v=14" defer></script>
+<link rel="stylesheet" href="css/portfolio.css?v=14">
+<link rel="stylesheet" href="css/liquid.css?v=6">
+<link rel="stylesheet" href="css/showfx-all.css?v=9">
+<link rel="stylesheet" href="css/theme.css?v=2">
+<script src="js/theme.js?v=1"></script>
+<link rel="stylesheet" href="css/glass.css?v=5">
+</head>
+<body>
+<script src="js/config.js"></script>
+<script src="js/fx.js?v=15"></script>
+<script src="js/guard.js"></script>
+<div id="siteNav"></div>
+
+<header class="qh">
+  <h1>Al-Qur'an Digital</h1>
+  <div id="waktuSholat">Memuat jadwal...</div>
+  <div class="search-wrapper">
+    <input type="text" class="search-bar" id="searchInput" placeholder="Cari surat..." oninput="filterSurah()" />
+  </div>
+  <div class="nav-buttons">
+    <button class="nav-button" onclick="showSuratDropdown()">Surat</button>
+    <button class="nav-button" onclick="showJuzDropdown()">Juz</button>
+    <button class="nav-button" onclick="showAyatHarian()">Ayat Harian</button>
+    <button class="nav-button" onclick="showFavorit()">Favorit</button>
+    <button class="nav-button" onclick="toggleTheme()">🌙/☀</button>
+  </div>
+</header>
+
+<div id="dropdownSurat" class="dropdown-list"></div>
+<div id="dropdownJuz" class="dropdown-list"></div>
+
+<main class="content" id="quranContent">
+  <p style="color: gray;">Gunakan pencarian atau pilih surat untuk melihat isi Al-Qur'an.</p>
+</main>
+
+<div id="qBar"><span id="qMsg"></span><audio id="ayahPlayer" controls preload="none" playsinline></audio></div>
+<style>#qBar{display:none;position:fixed;left:12px;right:12px;bottom:92px;z-index:60;flex-direction:column;gap:6px;padding:10px 12px;border-radius:16px;background:var(--card);border:2px solid var(--bd);box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:13px;font-weight:700}#qBar audio{width:100%;height:36px}#qBar.err #qMsg{color:#dc2626}.juzsec{margin:22px 0 8px;color:var(--highlight);font-size:1.15rem}</style>
+<button id="toTop" onclick="window.scrollTo({top:0, behavior:'smooth'})">⬆</button>
+
+<script>
+let surahDataGlobal = [];
+let curVerses = [], curSurat = null;
+let favoritList = JSON.parse(localStorage.getItem("favoritSurat") || "[]");
+let lastRead = JSON.parse(localStorage.getItem("lastRead") || "null");
+const $q = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+window.addEventListener("scroll", () => {
+  $q("toTop").style.display = window.scrollY > 200 ? "block" : "none";
+}, { passive: true });
+
+/* ---------- jaringan + cache (API gading.dev dibatasi 10 permintaan / 5 menit, jadi hasil disimpan & ada API cadangan) ---------- */
+const CK = "qcache_v2:";
+function cget(k) { try { const v = localStorage.getItem(CK + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function cset(k, v) {
+  try { localStorage.setItem(CK + k, JSON.stringify(v)); }
+  catch (e) { try { Object.keys(localStorage).filter(x => x.indexOf(CK) === 0).forEach(x => localStorage.removeItem(x)); localStorage.setItem(CK + k, JSON.stringify(v)); } catch (_) {} }
+}
+async function getJ(url, ms) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 12000);
+  try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+function showErr(retry) {
+  const c = $q("quranContent");
+  c.innerHTML = "<p style='color:#dc2626;font-weight:700'>Gagal memuat data. Periksa koneksi internet lalu coba lagi.</p>" +
+    (retry ? "<button class='nav-button' id='qRetry'>🔄 Coba lagi</button>" : "");
+  if (retry) $q("qRetry").onclick = retry;
+}
+const BIS = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+const REV = t => t === "Meccan" ? "Makkiyah" : "Madaniyyah";
+
+/* sumber data: dicoba berurutan; sumber yang gagal dilewati 3 menit supaya tidak menunggu terus (gading.dev dibatasi 10 permintaan / 5 menit) */
+const SKIP = {};
+async function tryAll(fns) {
+  let last;
+  if (fns.every(([name]) => SKIP[name] && Date.now() < SKIP[name])) fns.forEach(([name]) => delete SKIP[name]);
+  for (const [name, fn] of fns) {
+    if (SKIP[name] && Date.now() < SKIP[name]) continue;
+    try { const r = await fn(); if (r) return r; throw 0; }
+    catch (e) { last = e; SKIP[name] = Date.now() + 180000; }
+  }
+  for (const k in SKIP) delete SKIP[k];   // semua gagal: lain kali coba semuanya lagi
+  throw last || new Error("gagal");
+}
+const norm = t => String(t || "").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/[\u0671\u0622\u0623\u0625]/g, "\u0627");
+function stripBis(t, n, i) {   // buang basmalah yang menempel di ayat 1 (bukan Al-Fatihah / At-Taubah)
+  if (i !== 0 || n === 1 || n === 9) return t;
+  const w = String(t).split(" "), p = norm(w.slice(0, 4).join(" "));
+  return (w.length > 4 && p.indexOf("بسم") === 0 && p.indexOf("الله") > 0) ? w.slice(4).join(" ") : t;
+}
+async function loadList() {
+  let d = cget("list"); if (d) return d;
+  d = await tryAll([
+    ["gading", async () => { const x = (await getJ("https://api.quran.gading.dev/surah", 9000)).data; return x && x.length ? x : null; }],
+    ["cloud", async () => { const j = await getJ("https://api.alquran.cloud/v1/surah", 12000); return j.data.map(s => ({ number: s.number, name: { transliteration: { id: s.englishName }, translation: { id: s.englishNameTranslation } }, revelation: { id: REV(s.revelationType) } })); }],
+    ["equran", async () => { const j = await getJ("https://equran.id/api/v2/surat", 12000); return j.data.map(s => ({ number: s.nomor, name: { transliteration: { id: s.namaLatin }, translation: { id: s.arti } }, revelation: { id: s.tempatTurun === "Mekah" ? "Makkiyah" : "Madaniyyah" } })); }]
+  ]);
+  cset("list", d); return d;
+}
+async function loadSurah(n) {
+  let d = cget("s" + n); if (d) return d;
+  d = await tryAll([
+    ["gading", async () => { const x = (await getJ("https://api.quran.gading.dev/surah/" + n, 9000)).data; return x && x.verses ? x : null; }],
+    ["cloud", async () => {
+      const j = await getJ("https://api.alquran.cloud/v1/surah/" + n + "/editions/quran-uthmani,id.indonesian,en.transliteration,ar.alafasy", 20000);
+      const [ar, id, tr, au] = j.data;
+      return {
+        number: n, name: { transliteration: { id: ar.englishName }, translation: { id: ar.englishNameTranslation } }, revelation: { id: REV(ar.revelationType) },
+        preBismillah: (n !== 1 && n !== 9) ? { text: { arab: BIS } } : null,
+        verses: ar.ayahs.map((a, i) => ({ text: { arab: stripBis(a.text, n, i), transliteration: { en: tr.ayahs[i].text } }, translation: { id: id.ayahs[i].text }, audio: { primary: au.ayahs[i].audio } }))
+      };
+    }],
+    ["equran", async () => {
+      const x = (await getJ("https://equran.id/api/v2/surat/" + n, 20000)).data;
+      return {
+        number: n, name: { transliteration: { id: x.namaLatin }, translation: { id: x.arti } }, revelation: { id: x.tempatTurun === "Mekah" ? "Makkiyah" : "Madaniyyah" },
+        preBismillah: (n !== 1 && n !== 9) ? { text: { arab: BIS } } : null,
+        verses: x.ayat.map((a, i) => { const au = Object.values(a.audio || {}); return { text: { arab: stripBis(a.teksArab, n, i), transliteration: { en: a.teksLatin } }, translation: { id: a.teksIndonesia }, audio: { primary: (a.audio && a.audio["05"]) || au[0], secondary: au.filter(u => u !== ((a.audio && a.audio["05"]) || au[0])) } }; })
+      };
+    }]
+  ]);
+  cset("s" + n, d); return d;
+}
+
+// === Waktu Sholat (Aladhan API) ===
+async function getWaktuSholat() {
+  const el = $q("waktuSholat");
+  try {
+    const data = await getJ("https://api.aladhan.com/v1/timingsByCity?city=Sukabumi&country=Indonesia&method=20");
+    const t = data.data.timings;
+    const list = [`Subuh ${t.Fajr}`, `Dzuhur ${t.Dhuhr}`, `Ashar ${t.Asr}`, `Maghrib ${t.Maghrib}`, `Isya ${t.Isha}`];
+    let idx = 0; el.textContent = "⏰ " + list[0];
+    setInterval(() => { idx = (idx + 1) % list.length; el.textContent = "⏰ " + list[idx]; }, 3000);
+  } catch (err) { el.textContent = "Jadwal sholat tidak tersedia"; }
+}
+getWaktuSholat();
+
+// === Quran Functions ===
+async function fetchAllSurahs() {
+  try { surahDataGlobal = await loadList(); generateSuratList(); return true; } catch (e) { return false; }
+}
+async function showSuratDropdown() {
+  if (!surahDataGlobal.length) { const ok = await fetchAllSurahs(); if (!ok) { showErr(fetchAllSurahs); return; } }
+  toggleDropdown("dropdownSurat");
+}
+function showJuzDropdown() {
+  const dropdown = $q("dropdownJuz");
+  dropdown.innerHTML = "";
+  for (let i = 1; i <= 30; i++) {
+    const btn = document.createElement("button");
+    btn.textContent = "Juz " + i;
+    const jn = i; btn.onclick = () => { renderJuz(jn); dropdown.style.display = "none"; };
+    dropdown.appendChild(btn);
+  }
+  toggleDropdown("dropdownJuz");
+}
+function toggleDropdown(id) {
+  const el = $q(id);
+  el.style.display = el.style.display === "block" ? "none" : "block";
+}
+function generateSuratList() {
+  const dropdown = $q("dropdownSurat");
+  dropdown.innerHTML = "";
+  surahDataGlobal.forEach(surah => {
+    const btn = document.createElement("button");
+    btn.textContent = `${surah.number}. ${surah.name.transliteration.id}`;
+    btn.onclick = () => { renderSurat(surah.number); dropdown.style.display = "none"; };
+    dropdown.appendChild(btn);
+  });
+}
+let fT = 0;
+function filterSurah() {
+  clearTimeout(fT);
+  fT = setTimeout(async () => {
+    const k = $q("searchInput").value.trim().toLowerCase();
+    if (!k) return;
+    if (!surahDataGlobal.length && !(await fetchAllSurahs())) return;
+    const f = surahDataGlobal.find(s => s.name.transliteration.id.toLowerCase().includes(k) || String(s.number) === k);
+    if (f) renderSurat(f.number);
+  }, 500);
+}
+async function renderSurat(number, ayatIndex = null) {
+  const container = $q("quranContent");
+  container.innerHTML = "<p style='color: gray;'>Memuat...</p>";
+  let surat;
+  try { surat = await loadSurah(number); } catch (e) { showErr(() => renderSurat(number, ayatIndex)); return; }
+  curSurat = surat; curVerses = surat.verses.map((v, i) => Object.assign({}, v, { _s: surat.number, _a: i + 1 }));
+  localStorage.setItem("lastRead", JSON.stringify({ number, name: surat.name.transliteration.id }));
+  const basmalah = (surat.preBismillah && surat.number !== 9) ? `<div class="basmalah">${esc(surat.preBismillah.text.arab)}</div>` : "";
+  container.innerHTML = `
+    <section>
+      <h2 style="color: var(--highlight); font-size: 1.5rem; border-bottom: 1px solid var(--bd2); padding-bottom: 0.5rem;">
+        ${surat.number}. ${esc(surat.name.transliteration.id)}
+        <button style="float:right;background:var(--highlight);color:black;border:none;border-radius:8px;padding:0.3rem 0.6rem;cursor:pointer" onclick="tambahFavorit(event)">★</button>
+      </h2>
+      <p class="latin">${esc(surat.name.translation.id)} - ${esc(surat.revelation.id)}</p>
+      <button onclick="playAllAyat()" style="background-color:var(--acc);color:var(--tx);padding:0.6rem 1rem;border:2px solid var(--bd);box-shadow:0 2px 18px var(--glow);font-weight:800;border-radius:12px;cursor:pointer;margin:1rem 0;">▶ Play Surat</button>
+      ${basmalah}
+      ${surat.verses.map((ayah, index) => `
+        <div id="ayah-${index}" class="ayah" onclick="playAyah(${index})">
+          <div class="arabic">${esc(ayah.text.arab)}</div>
+          <div class="latin">(${index + 1}) ${esc(ayah.text.transliteration.en)}</div>
+          <div class="translation">${esc(ayah.translation.id)}</div>
+          <button style="margin-top:5px;background:var(--highlight);color:black;border:none;border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer" onclick="shareAyah(event, ${index})">Share</button>
+        </div>`).join("")}
+    </section>`;
+  if (ayatIndex !== null) $q(`ayah-${ayatIndex}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function hl(idx, scroll) {
+  document.querySelectorAll(".ayah").forEach(a => a.style.boxShadow = "none");
+  const el = $q(`ayah-${idx}`); if (!el) return;
+  el.style.boxShadow = "0 0 0 4px #ffc931";
+  if (scroll) el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+/* ---------- pemutar murottal: sumber cadangan, pesan status, musik latar dijeda ---------- */
+const player = $q("ayahPlayer");
+function shell() { try { return (window.parent !== window && window.parent.__yzShell) || null; } catch (e) { return null; } }
+player.addEventListener("play", () => { const s = shell(); if (s) s.hold(true); });
+["pause", "ended", "error"].forEach(ev => player.addEventListener(ev, () => { const s = shell(); if (s) s.hold(false); }));
+window.addEventListener("pagehide", () => { const s = shell(); if (s) s.hold(false); });
+let ci = -1, tryN = 0, seqMode = false;
+const pad = n => String(n).padStart(3, "0");
+function srcsFor(i) {
+  const v = curVerses[i], l = [];
+  if (v && v.audio) {
+    if (v.audio.primary) l.push(v.audio.primary);
+    if (Array.isArray(v.audio.secondary)) v.audio.secondary.forEach(u => u && l.push(u));
+  }
+  if (v && v._s) l.push(`https://everyayah.com/data/Alafasy_128kbps/${pad(v._s)}${pad(v._a)}.mp3`);
+  return l.filter((u, k, arr) => /^https?:/.test(u) && arr.indexOf(u) === k);
+}
+function status(m, bad) { const bar = $q("qBar"); bar.style.display = "flex"; bar.classList.toggle("err", !!bad); $q("qMsg").textContent = m; }
+function loadCur() {
+  const l = srcsFor(ci);
+  if (tryN >= l.length) { status("Audio gagal dimuat. Periksa koneksi internet lalu coba lagi.", true); return; }
+  status(`Memuat ayat ${curVerses[ci]._a || ci + 1}…`);
+  player.src = l[tryN];
+  const p = player.play();
+  if (p && p.catch) p.catch(err => {
+    if (err && err.name === "AbortError") return;
+    if (err && err.name === "NotAllowedError") status("Ketuk ▶ pada pemutar di bawah untuk memutar.", true);
+  });
+}
+function startAt(i, seq) { if (!curVerses[i]) return; ci = i; tryN = 0; seqMode = seq; hl(i, seq); loadCur(); }
+player.addEventListener("error", () => { if (ci < 0) return; tryN++; if (tryN < srcsFor(ci).length) status("Mencoba sumber audio lain…"); loadCur(); });
+player.addEventListener("playing", () => { status(`Memutar ayat ${curVerses[ci] ? (curVerses[ci]._a || ci + 1) : ""}`); });
+player.addEventListener("ended", () => {
+  if (seqMode && ci + 1 < curVerses.length) { startAt(ci + 1, true); }
+  else { status("Selesai"); }
+});
+addEventListener("pagehide", () => { });
+function playAyah(idx) { startAt(idx, false); }
+function playAllAyat() { if (curVerses.length) startAt(0, true); }
+
+/* ---------- Juz ---------- */
+const JUZ = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+async function pool(items, fn, n) {
+  const out = []; let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k], k); } }));
+  return out;
+}
+async function renderJuz(n) {
+  const container = $q("quranContent");
+  const st = JUZ[n - 1], nx = JUZ[n];
+  const endS = nx ? (nx[1] === 1 ? nx[0] - 1 : nx[0]) : 114, endA = nx ? (nx[1] === 1 ? Infinity : nx[1] - 1) : Infinity;
+  const ids = []; for (let s = st[0]; s <= endS; s++) ids.push(s);
+  container.innerHTML = `<p style='color: gray;'>Memuat Juz ${n}… <span id="jp">0/${ids.length}</span></p>`;
+  let done = 0, data;
+  try { data = await pool(ids, async s => { const d = await loadSurah(s); const e = $q("jp"); if (e) e.textContent = (++done) + "/" + ids.length; return d; }, 4); }
+  catch (e) { showErr(() => renderJuz(n)); return; }
+  curSurat = null; curVerses = [];
+  let html = `<section><h2 style="color: var(--highlight); font-size: 1.5rem; border-bottom: 1px solid var(--bd2); padding-bottom: 0.5rem;">Juz ${n}</h2>
+    <button onclick="playAllAyat()" style="background-color:var(--acc);color:var(--tx);padding:0.6rem 1rem;border:2px solid var(--bd);box-shadow:0 2px 18px var(--glow);font-weight:800;border-radius:12px;cursor:pointer;margin:1rem 0;">▶ Play Juz</button>`;
+  data.forEach((surat, k) => {
+    const s = ids[k], from = s === st[0] ? st[1] : 1, to = s === endS ? Math.min(endA, surat.verses.length) : surat.verses.length;
+    html += `<h3 class="juzsec">${s}. ${esc(surat.name.transliteration.id)}</h3>`;
+    if (from === 1 && s !== 1 && s !== 9 && surat.preBismillah) html += `<div class="basmalah">${esc(surat.preBismillah.text.arab)}</div>`;
+    for (let a = from; a <= to; a++) {
+      const v = surat.verses[a - 1], gi = curVerses.length;
+      curVerses.push(Object.assign({}, v, { _s: s, _a: a }));
+      html += `<div id="ayah-${gi}" class="ayah" onclick="playAyah(${gi})">
+          <div class="arabic">${esc(v.text.arab)}</div>
+          <div class="latin">(${a}) ${esc(v.text.transliteration.en)}</div>
+          <div class="translation">${esc(v.translation.id)}</div>
+          <button style="margin-top:5px;background:var(--highlight);color:black;border:none;border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer" onclick="shareAyah(event, ${gi})">Share</button>
+        </div>`;
+    }
+  });
+  container.innerHTML = html + "</section>";
+  window.scrollTo({ top: 0 });
+}
+function tambahFavorit(e) {
+  e.stopPropagation();
+  if (!curSurat) return;
+  const num = curSurat.number, name = curSurat.name.transliteration.id;
+  const index = favoritList.findIndex(f => f.num === num);
+  if (index === -1) { favoritList.push({ num, name }); alert("Ditambahkan ke favorit!"); }
+  else { favoritList.splice(index, 1); alert("Dihapus dari favorit!"); }
+  localStorage.setItem("favoritSurat", JSON.stringify(favoritList));
+}
+function showFavorit() {
+  const container = $q("quranContent");
+  if (favoritList.length === 0) { container.innerHTML = "<p style='color:gray'>Belum ada surat favorit</p>"; return; }
+  container.innerHTML = `<h2 style="color:var(--highlight)">Favorit</h2>` +
+    favoritList.map(f => `<button class="nav-button" onclick="renderSurat(${Number(f.num)})">${Number(f.num)}. ${esc(f.name)}</button>`).join("");
+}
+async function showAyatHarian() {
+  const container = $q("quranContent");
+  container.innerHTML = "<p style='color: gray;'>Memuat...</p>";
+  let surat;
+  try { surat = await loadSurah(Math.floor(Math.random() * 114) + 1); } catch (e) { showErr(showAyatHarian); return; }
+  const a = surat.verses[Math.floor(Math.random() * surat.verses.length)];
+  container.innerHTML = `
+    <h2 style="color:var(--highlight)">Ayat Hari Ini</h2>
+    <div class="ayah">
+      <div class="arabic">${esc(a.text.arab)}</div>
+      <div class="translation">${esc(a.translation.id)}</div>
+    </div>`;
+}
+/* tombol 🌙/☀ memakai tema global situs; kelas .dark mengikuti tema malam */
+function toggleTheme() { const b = $q("themeBtn"); if (b) b.click(); else document.body.classList.toggle("dark"); }
+(function () {
+  const h = document.documentElement, sync = () => document.body.classList.toggle("dark", h.getAttribute("data-theme") !== "light");
+  sync(); new MutationObserver(sync).observe(h, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+function shareAyah(e, idx) {
+  e.stopPropagation();
+  const v = curVerses[idx]; if (!v) return;
+  window.open(`https://wa.me/?text=${encodeURIComponent(v.text.arab + "\n" + v.translation.id)}`, "_blank");
+}
+if (lastRead) {
+  $q("quranContent").innerHTML += `
+    <div style="margin-top:1rem;">
+      <button onclick="renderSurat(${Number(lastRead.number)})" style="background:var(--highlight);color:black;padding:0.5rem 1rem;border:none;border-radius:8px;cursor:pointer;">📖 Lanjut Baca ${esc(lastRead.name)}</button>
+    </div>`;
+}
+fetchAllSurahs();
+</script>
+<script src="js/nav.js"></script>
+<script src="js/clock.js"></script>
+<script src="js/showfx-all.js?v=8"></script>
+</body>
+</html>

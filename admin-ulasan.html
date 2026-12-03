@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<script src="js/shell.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin Ulasan — yanziiOffc</title>
+<link rel="stylesheet" href="css/neo.css">
+<link rel="stylesheet" href="css/nebula.css?v=14">
+<style>
+ .ar{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:14px;margin-top:12px;display:grid;gap:8px;font-size:14px;line-height:1.55}
+ .ar small{opacity:.75}.ar .st{color:#fbbf24;letter-spacing:2px}.ar .row{display:flex;gap:8px;flex-wrap:wrap}
+ .tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;border:2px solid var(--bd)}
+</style>
+<link rel="stylesheet" href="css/portfolio.css?v=14">
+<link rel="stylesheet" href="css/liquid.css?v=6">
+<link rel="stylesheet" href="css/showfx-all.css?v=9">
+<link rel="stylesheet" href="css/theme.css?v=2">
+<script src="js/theme.js?v=1"></script>
+<link rel="stylesheet" href="css/glass.css?v=5">
+</head>
+<body>
+<script src="js/config.js"></script>
+<div class="page">
+  <div class="panel">
+    <h2>Admin Ulasan</h2>
+    <p class="sub">Setujui atau tolak ulasan pembeli. Masukkan <b>ADMIN_KEY</b> worker (hanya disimpan di tab ini).</p>
+    <div class="row" style="margin-top:12px"><input class="inp" id="key" type="password" placeholder="ADMIN_KEY" autocomplete="off" style="flex:1;min-width:200px"><button class="nb-btn" id="load" type="button">Muat</button></div>
+    <p class="sub" id="msg" role="status"></p>
+  </div>
+  <div id="list"></div>
+</div>
+<script>
+(function(){
+  var S=window.SHOP||{}, base=(S.gatewayUrl||'').replace(/\/+$/,''), $=function(i){ return document.getElementById(i); };
+  try{ $('key').value=sessionStorage.getItem('ak')||''; }catch(e){}
+  function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!==undefined) e.textContent=x; return e; }
+  function api(path,opt){ opt=opt||{}; opt.headers=Object.assign({'x-admin-key':$('key').value.trim()},opt.headers||{}); return fetch(base+path,opt).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'Gagal'); return j; }); }); }
+  function act(id,action){ api('/admin/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,action:action})}).then(load).catch(function(e){ $('msg').textContent=e.message; }); }
+  function item(r){ var d=el('div','ar'), h=el('div','',''); h.appendChild(el('b','',r.name+' — '+r.product)); h.appendChild(document.createTextNode(' ')); h.appendChild(el('span','tag',r.status==='approved'?'Tampil':'Menunggu'));
+    d.appendChild(h); d.appendChild(el('div','st','★★★★★'.slice(0,r.rating)+'☆☆☆☆☆'.slice(0,5-r.rating))); d.appendChild(el('div','',r.text)); d.appendChild(el('small','','Invoice '+r.id+' • '+r.date));
+    var b=el('div','row'); if(r.status!=='approved'){ var ok=el('button','nb-btn','✅ Setujui'); ok.type='button'; ok.onclick=function(){ act(r.id,'approve'); }; b.appendChild(ok); }
+    var no=el('button','nb-btn',r.status==='approved'?'🗑️ Hapus':'❌ Tolak'); no.type='button'; no.onclick=function(){ if(confirm('Hapus ulasan ini?')) act(r.id,'reject'); }; b.appendChild(no); d.appendChild(b); return d; }
+  function load(){
+    if(!base){ $('msg').textContent='gatewayUrl belum diisi di js/config.js'; return; }
+    try{ sessionStorage.setItem('ak',$('key').value.trim()); }catch(e){}
+    $('msg').textContent='Memuat…';
+    api('/admin/reviews').then(function(j){ var L=$('list'); while(L.firstChild) L.removeChild(L.firstChild);
+      var P=j.reviews.filter(function(r){ return r.status!=='approved'; }), A=j.reviews.filter(function(r){ return r.status==='approved'; });
+      $('msg').textContent=P.length+' menunggu • '+A.length+' tampil'; P.concat(A).forEach(function(r){ L.appendChild(item(r)); }); })
+    .catch(function(e){ $('msg').textContent=e.message==='unauthorized'?'ADMIN_KEY salah.':e.message; });
+  }
+  $('load').onclick=load; if($('key').value) load();
+})();
+</script>
+<script src="js/showfx-all.js?v=8"></script>
+</body>
+</html>

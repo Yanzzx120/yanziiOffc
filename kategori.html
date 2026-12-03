@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<script src="js/shell.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kategori — Yanzii Store</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+<link rel="stylesheet" href="css/neo.css">
+<style>
+ .pcard{background:var(--card);border:3px solid var(--bd);border-radius:18px;box-shadow:0 2px 26px var(--glow);overflow:hidden;display:flex;flex-direction:column}
+ .pcard img{width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:3px solid var(--bd);background:var(--inp)}
+ .pcard .b{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}.pcard .b p{font-size:13px;color:var(--mut);flex:1}
+ .price{font-weight:800;font-size:18px}
+ .pay-line{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:8px;font-weight:700}
+ .total{font-size:30px;font-weight:800;letter-spacing:-1px}
+ .ord{border:2px solid var(--bd);border-radius:14px;padding:14px;margin-top:12px;background:var(--card)}
+ .ord .h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+ dialog{border:3px solid var(--bd);border-radius:22px;box-shadow:0 4px 38px var(--glow);padding:22px;max-width:480px;width:calc(100% - 32px);font-family:inherit}
+ dialog::backdrop{background:rgba(0,0,0,.55)}
+ .spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+ .pcard .b .auto{margin-top:4px}
+ .stk{font-size:12.5px;font-weight:800;min-height:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 8px}.stk .sd{font-size:12px;font-weight:700;color:var(--mut)}.stk .sbar{flex:0 0 100%;height:5px;border-radius:99px;background:rgba(148,163,184,.22);overflow:hidden}.stk .sbar u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#818cf8);animation:sbar .9s cubic-bezier(.22,1,.36,1) both}.stk.low .sbar u{background:linear-gradient(90deg,#f59e0b,#ef4444)}.stk.out .sbar u{background:#ef4444}@keyframes sbar{from{width:0!important}}.stk.ok{color:#4ade80}.stk.low{color:#fbbf24}.stk.out{color:#f87171}
+ .mtabs{display:flex;gap:8px;margin-top:12px}.mtabs button{flex:1;border:2px solid var(--bd);border-radius:12px;padding:10px 6px;font:inherit;font-weight:800;background:var(--card);color:inherit;cursor:pointer}.mtabs button.on{background:#38bdf8;color:#04121f}
+</style>
+<link rel="stylesheet" href="css/nebula.css?v=14">
+<link rel="stylesheet" href="css/fx.css?v=15">
+<link rel="stylesheet" href="css/alfari.css?v=14">
+<script src="js/pagefx.js?v=15"></script>
+<script src="js/lenis-init.js?v=14" defer></script>
+<link rel="stylesheet" href="css/portfolio.css?v=14">
+<link rel="stylesheet" href="css/liquid.css?v=6">
+<style>
+ .minfo{display:flex!important;flex-direction:column;gap:18px;max-width:640px;margin-left:auto;margin-right:auto}
+ .minfo .mcard img{aspect-ratio:16/9}
+ .mcard{background:var(--card);border:1px solid var(--bd);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+ .mcard img{width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--bd);background:var(--inp)}
+ .mcard .b{padding:14px;display:flex;flex-direction:column;gap:12px;flex:1;font-size:14px;line-height:1.6}.mcard .b p{flex:1}
+ .stat-grid[hidden],.stat[hidden]{display:none}
+ .cat-card .cs{display:block;margin-top:4px;font-size:11.5px;font-weight:700;color:var(--mut)}
+</style>
+<link rel="stylesheet" href="css/showfx-all.css?v=9">
+<link rel="stylesheet" href="css/theme.css?v=2">
+<script src="js/theme.js?v=1"></script>
+<link rel="stylesheet" href="css/glass.css?v=5">
+</head>
+<body>
+<script src="js/config.js"></script>
+<script src="js/qrlocal.js"></script>
+<script src="js/qris.js?v=2"></script>
+<script src="js/fx.js?v=15"></script>
+<script src="js/guard.js"></script>
+<div id="siteNav"></div>
+
+<div class="wrap">
+  <span class="badge">🗂️ KATEGORI</span>
+  <h1 class="t">Kategori Produk</h1>
+  <p class="sub">Hosting, VPS, Panel, Domain, Nokos, dan lainnya — ketuk kategori untuk lihat daftar &amp; harga, lalu langsung order.</p>
+  <div class="stat-grid" id="prodStats" style="margin-top:14px"><div class="stat"><b id="psProd">—</b><span>Produk</span></div><div class="stat"><b id="psStock">—</b><span>Sisa Stok</span></div><div class="stat" id="psSoldBox" hidden><b id="psSold">0</b><span>Terjual</span></div></div>
+  <div class="cat-grid" id="catGrid" style="margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+  <div class="row" style="margin-top:22px"><a class="nb-btn yel" href="produk.html">🛍️ Lihat Semua Produk</a><a class="nb-btn dark" href="faq.html">❓ Bantuan &amp; FAQ</a></div>
+
+  <h2 style="margin:36px 0 4px;font-size:26px;font-weight:800;letter-spacing:-.8px">All Product — yanzii</h2>
+  <p class="sub">Hubungi langsung via WhatsApp, atau pakai <a href="produk.html"><b>order otomatis</b></a>.</p>
+  <div class="grid minfo" style="margin-top:18px">
+<div class="mcard"><img src="https://files.catbox.moe/fsbncu.jpg" alt="Produk Apps Bug" loading="lazy"><div class="b"><p><strong>Apps Bug</strong><br><br>
+        Syam X Rat<br>
+        Jester Project (Free Apps, Buy Role)<br>
+        Holly Execution (Free Apps, Buy Role (Discount))<br>
+        X-Force<br>
+        Rsdvp<br>
+        Lennox Spy<br>
+        X-Far<br>
+        Manta X<br>
+        Exploid<br>
+        Inferna<br>
+        Gojo Crash<br>
+        PPL<br>
+        Xatanic Bug<br><br><br>
+        <strong>Untuk Semua Product Apps Bug Cek Produk/Click Button Dibawah<br></strong>
+        <strong></strong></p><a class="nb-btn yel" href="https://wa.me/6285842176747?text=Hallo%20yanzii,%20Saya%20Ingin%20Beli%20Product%20Apps%20Bug" target="_blank" rel="noopener">Contact — yanzii</a></div></div>
+<div class="mcard"><img src="https://files.catbox.moe/mugoxo.png" alt="Produk Bot WhatsApp" loading="lazy"><div class="b"><p><strong>Bot WhatsApp Premium</strong><br><br>
+        Xatanic Multi device<br>
+        Xatanic Bug<br>
+        Xatanic Pushkontak<br>
+        Xatanic Store<br>
+        Xatanic Jpm, Broadscart, Rch, Tag Sw Group<br><br><br>
+        <strong>Untuk Semua Product Script Cek Produk/Click Button Dibawah<br></strong>
+        <strong></strong></p><a class="nb-btn yel" href="https://wa.me/6285842176747?text=Hallo%20yanzii,%20Saya%20Ingin%20Beli%20Product%20Bot%20WhatsApp" target="_blank" rel="noopener">Contact — yanzii</a></div></div>
+<div class="mcard"><img src="https://files.catbox.moe/m12uz9.png" alt="Produk Jasa Developer" loading="lazy"><div class="b"><p><strong>Order Jasa Developer</strong><br><br>
+        Created Website Store, Portofolio, Product, Hostinger<br>
+        Created Script Bot WhatsApp, Telegram<br>
+        Fixed Eror Script, Website<br>
+        Install Hosting, NodeJS, Vps<br><br><br>
+        <strong>Untuk Semua Product Jasa Developer Cek Produk/Click Button Dibawah<br></strong>
+        <strong></strong></p><a class="nb-btn yel" href="https://wa.me/6285842176747?text=Hallo%20yanzii%20Saya%20Ingin%20Order%20Jasa%20Developer" target="_blank" rel="noopener">Contact — yanzii</a></div></div>
+<div class="mcard"><img src="https://files.catbox.moe/zcijlz.png" alt="Produk Prem" loading="lazy"><div class="b"><p><strong>All Product Prem</strong><br><br><br>
+        <strong>Apps Prem</strong><br>
+        Am Prem<br>
+        Capcut Pro<br>
+        Canva Pro<br>
+        Viu Prem<br>
+        Neflix Prem<br><br><br>
+        <strong>Hostinger</strong><br>
+        Hosting Minecraft (Basic, Standar, High)<br>
+        Hosting Samp<br>
+        Vps (Virtual Private Server)<br>
+        Panel Bot WhatsApp<br>
+        Cloud Server<br><br><br>
+        <strong>Untuk Semua Product Apps Prem & Hostinger Cek Produk/Click Button Dibawah<br></strong>
+        <strong></strong></p><a class="nb-btn yel" href="https://wa.me/6285842176747?text=Hallo%20yanzii%20Saya%20Ingin%20Beli%20All%20Product%20Prem" target="_blank" rel="noopener">Contact — yanzii</a></div></div>
+  </div>
+
+</div>
+<script>
+(function(){
+    var S=window.SHOP||{}, g=function(i){ return document.getElementById(i); }, base=(S.gatewayUrl||'').replace(/\/+$/,'');
+    var fmt=function(n){ return Number(n).toLocaleString('id-ID'); };
+    /* ---------- info sisa stok & terjual (produk + kategori) ---------- */
+    var STOCK=S.stock||{}, SOLD={};
+    function slug(n){ return String(n||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60); }
+    function stockOf(p){ var v=STOCK[slug(p.name)]; if(v===undefined) v=STOCK[p.name]; if(v===undefined) v=STOCK[p.id]; return v; }
+    function soldOf(p){ var man=S.sold&&(S.sold[p.id]!==undefined?S.sold[p.id]:S.sold[p.name]), real=SOLD[slug(p.name)]!==undefined?SOLD[slug(p.name)]:SOLD[p.id]; if(man===undefined&&!(real>0)) return 0; return (+man||0)+(+real||0); }
+    function paintStats(){
+      var P=S.products||[], tot={}, st=0, sd=0;
+      P.forEach(function(p){ var r=stockOf(p), s=soldOf(p), c=tot[p.cat]=tot[p.cat]||{r:0,s:0}; if(r!==undefined){ st+=+r||0; c.r+=+r||0; } c.s+=s; sd+=s; });
+      g('psProd').textContent=fmt(P.length); g('psStock').textContent=fmt(st); if(sd>0){ g('psSold').textContent=fmt(sd); g('psSoldBox').hidden=false; }
+      [].forEach.call(document.querySelectorAll('#catGrid .cat-card'),function(a){ var id=(a.getAttribute('href')||'').replace(/\.html.*$/,''), c=tot[id]; if(!c) return;
+        var el=a.querySelector('.cs'); if(!el){ el=document.createElement('span'); el.className='cs'; a.appendChild(el); }
+        el.textContent='Sisa '+fmt(c.r)+(c.s>0?' • '+fmt(c.s)+' terjual':''); });
+    }
+    document.addEventListener('DOMContentLoaded',paintStats); setTimeout(paintStats,700);
+    if(base) fetch(base+'/stockinfo').then(function(r){ return r.json(); }).then(function(j){ STOCK=Object.assign({},S.stock||{},j.stock||{}); SOLD=j.sold||{}; paintStats(); }).catch(function(){});
+
+})();
+</script>
+<script src="js/nav.js"></script>
+<script src="js/clock.js"></script>
+<script src="js/showfx-all.js?v=8"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<script src="js/shell.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bantuan & FAQ — Yanzii Store</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+<link rel="stylesheet" href="css/neo.css">
+<style>
+ .pcard{background:var(--card);border:3px solid var(--bd);border-radius:18px;box-shadow:0 2px 26px var(--glow);overflow:hidden;display:flex;flex-direction:column}
+ .pcard img{width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:3px solid var(--bd);background:var(--inp)}
+ .pcard .b{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}.pcard .b p{font-size:13px;color:var(--mut);flex:1}
+ .price{font-weight:800;font-size:18px}
+ .pay-line{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:8px;font-weight:700}
+ .total{font-size:30px;font-weight:800;letter-spacing:-1px}
+ .ord{border:2px solid var(--bd);border-radius:14px;padding:14px;margin-top:12px;background:var(--card)}
+ .ord .h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+ dialog{border:3px solid var(--bd);border-radius:22px;box-shadow:0 4px 38px var(--glow);padding:22px;max-width:480px;width:calc(100% - 32px);font-family:inherit}
+ dialog::backdrop{background:rgba(0,0,0,.55)}
+ .spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+ .pcard .b .auto{margin-top:4px}
+ .stk{font-size:12.5px;font-weight:800;min-height:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 8px}.stk .sd{font-size:12px;font-weight:700;color:var(--mut)}.stk .sbar{flex:0 0 100%;height:5px;border-radius:99px;background:rgba(148,163,184,.22);overflow:hidden}.stk .sbar u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#818cf8);animation:sbar .9s cubic-bezier(.22,1,.36,1) both}.stk.low .sbar u{background:linear-gradient(90deg,#f59e0b,#ef4444)}.stk.out .sbar u{background:#ef4444}@keyframes sbar{from{width:0!important}}.stk.ok{color:#4ade80}.stk.low{color:#fbbf24}.stk.out{color:#f87171}
+ .mtabs{display:flex;gap:8px;margin-top:12px}.mtabs button{flex:1;border:2px solid var(--bd);border-radius:12px;padding:10px 6px;font:inherit;font-weight:800;background:var(--card);color:inherit;cursor:pointer}.mtabs button.on{background:#38bdf8;color:#04121f}
+</style>
+<link rel="stylesheet" href="css/nebula.css?v=14">
+<link rel="stylesheet" href="css/fx.css?v=15">
+<link rel="stylesheet" href="css/alfari.css?v=14">
+<script src="js/pagefx.js?v=15"></script>
+<script src="js/lenis-init.js?v=14" defer></script>
+<link rel="stylesheet" href="css/portfolio.css?v=14">
+<link rel="stylesheet" href="css/liquid.css?v=6">
+<style>.faq details{margin-top:12px;padding:14px 18px}.faq summary{cursor:pointer;font-weight:800;font-size:15px;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";float:right;font-weight:800}.faq details[open] summary::after{content:"–"}.faq p{margin-top:10px}</style>
+<link rel="stylesheet" href="css/showfx-all.css?v=9">
+<link rel="stylesheet" href="css/theme.css?v=2">
+<script src="js/theme.js?v=1"></script>
+<link rel="stylesheet" href="css/glass.css?v=5">
+</head>
+<body>
+<script src="js/config.js"></script>
+<script src="js/qrlocal.js"></script>
+<script src="js/qris.js?v=2"></script>
+<script src="js/fx.js?v=15"></script>
+<script src="js/guard.js"></script>
+<div id="siteNav"></div>
+
+<div class="wrap">
+  <span class="badge">❓ BANTUAN</span>
+  <h1 class="t">Bantuan &amp; FAQ</h1>
+  <p class="sub">Pertanyaan yang sering ditanyakan seputar order di yanziiOffc.</p>
+  <div class="faq" style="margin-top:16px">
+    <details class="panel" open><summary>Bagaimana cara order?</summary><p class="sub">Buka halaman <a href="kategori.html">Kategori</a> atau <a href="produk.html">Toko</a>, ketuk <b>⚡ Beli Cepat</b> pada produk. Data diisi dari akunmu, lalu invoice &amp; QRIS langsung muncul. Pilih <b>WA Admin/CS</b> (atau QRIS), tekan <b>Saya Sudah Bayar</b>, dan kamu langsung diarahkan chat admin. Kalau mau isi sendiri, pakai tombol <b>Isi data manual</b>.</p></details>
+    <details class="panel"><summary>Pembayaran lewat apa saja?</summary><p class="sub">QRIS, DANA, GoPay, dan SeaBank. Rincian metode ada di halaman <a href="payment.html">Payment</a> dan di invoice setiap pesanan.</p></details>
+    <details class="panel"><summary>Apakah bukti transfer wajib?</summary><p class="sub">Ya. Bukti transfer wajib dikirim dan diverifikasi admin sebelum pesanan diproses.</p></details>
+    <details class="panel"><summary>Bagaimana cara memakai kode voucher?</summary><p class="sub">Di jendela order ada kolom <b>Kode Voucher</b>. Masukkan kodenya lalu tekan <b>Pakai</b>; potongan harga otomatis dihitung di total.</p></details>
+    <details class="panel"><summary>Di mana saya melihat status pesanan?</summary><p class="sub">Semua pesananmu ada di bagian <b>Pesanan Saya</b> di halaman toko dan di <a href="dasboard.html">Dashboard</a>.</p></details>
+    <details class="panel"><summary>Bagaimana menghubungi admin?</summary><p class="sub">Langsung lewat WhatsApp atau Telegram dari tombol di <a href="index.html">beranda</a>, atau lewat tombol chat 💬 yang melayang di setiap halaman.</p></details>
+  </div>
+  <div class="row" style="margin-top:20px"><a class="nb-btn yel" href="kategori.html">🗂️ Lihat Kategori</a><a class="nb-btn dark" href="produk.html">🛍️ Ke Toko</a></div>
+</div>
+<script src="js/nav.js"></script>
+<script src="js/clock.js"></script>
+<script src="js/showfx-all.js?v=8"></script>
+</body>
+</html>

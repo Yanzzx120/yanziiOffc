@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<script src="js/shell.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>yanzii — Offc</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+<link rel="stylesheet" href="css/neo.css">
+<style>
+ .hero{display:grid;gap:20px;align-items:center;margin-top:6px}
+ @media(min-width:760px){.hero{grid-template-columns:1.3fr 1fr}}
+ .hero img{width:100%;max-width:300px;justify-self:center;border:3px solid var(--bd);border-radius:24px;box-shadow:0 4px 38px var(--glow);background:var(--card)}
+ .pcard{background:var(--card);border:3px solid var(--bd);border-radius:18px;box-shadow:0 2px 26px var(--glow);overflow:hidden;display:flex;flex-direction:column}
+ .pcard img{width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:3px solid var(--bd);background:var(--inp)}
+ .pcard .b{padding:14px;display:flex;flex-direction:column;gap:12px;flex:1;font-size:14px;line-height:1.6}.pcard .b p{flex:1}
+ .info-top{display:grid;gap:22px;margin-bottom:22px}
+ @media(min-width:760px){.info-top{grid-template-columns:1.25fr 1fr}}
+ .info-top h2{margin:10px 0 4px;font-size:22px;font-weight:800;letter-spacing:-.6px}
+ .info-top .stat-grid{margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+ .info-top .stat b{font-size:22px}
+ .it-trust{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:9px;font-size:14px;font-weight:600;line-height:1.5}
+ .it-trust li{display:flex;gap:10px;align-items:flex-start}.it-trust li>span:first-child{flex:0 0 22px}
+ .rv-sum{display:flex;align-items:center;gap:14px;margin-top:14px}
+ .rv-sum b{font-size:40px;letter-spacing:-1.5px;line-height:1}
+ .rv-st{color:#fbbf24;letter-spacing:2px;font-size:18px;white-space:nowrap}.rv-sum small{display:block;font-size:13px;font-weight:600;opacity:.8}
+ .rv-top{display:grid;gap:10px;margin-top:14px}
+ .rv-grid{display:grid;gap:14px;margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+ .rv{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:14px;font-size:14px;line-height:1.6;display:flex;flex-direction:column;gap:8px}
+ .rv-h{display:flex;gap:10px;align-items:center}
+ .rv-av{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--inp);border:2px solid var(--bd)}
+ .rv-h b{display:block;font-size:14px}.rv-h small{font-size:12px;opacity:.75}
+ .rv p{margin:0}.rv .rv-st{font-size:15px}
+ .rv-sum[hidden],.stat[hidden]{display:none}
+ .cat-card .cs{display:block;margin-top:4px;font-size:11.5px;font-weight:700;color:var(--mut)}
+ .rv-form summary{list-style:none}.rv-form summary::-webkit-details-marker{display:none}
+ .rv-fbody{display:grid;gap:12px;margin-top:14px;max-width:520px}.rv-fbody label,.rf-l{display:grid;gap:6px;font-weight:700;font-size:14px}
+ .rf-stars{display:flex;gap:4px}.rf-stars button{font-size:30px;line-height:1;background:none;border:0;cursor:pointer;color:#64748b;padding:2px}.rf-stars button.on{color:#fbbf24}
+ .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:16px}
+ .pf{position:relative;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:18px;overflow:hidden;cursor:pointer;background:rgba(8,12,36,.55);aspect-ratio:1/1;display:block}
+ .pf img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .35s}.pf:hover img{transform:scale(1.05)}
+ .pf span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;font-size:11.5px;font-weight:700;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(4,8,30,.85))}
+ .pf-empty{grid-column:1/-1;padding:22px;text-align:center;border:2px dashed rgba(255,255,255,.3);border-radius:18px;color:var(--mut);font-weight:600;font-size:13.5px}
+ .pf-box{max-width:min(92vw,560px);padding:14px;text-align:center}.pf-box img{max-width:100%;max-height:72vh;border-radius:16px}.pf-box p{margin:10px 0 0;font-size:13px;font-weight:600}
+ .pf-x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:15px;cursor:pointer;z-index:2}
+</style>
+<link rel="stylesheet" href="css/nebula.css?v=14">
+<link rel="stylesheet" href="css/fx.css?v=15">
+<link rel="stylesheet" href="css/alfari.css?v=14">
+<script src="js/pagefx.js?v=15"></script>
+<script src="js/lenis-init.js?v=14" defer></script>
+<link rel="stylesheet" href="css/portfolio.css?v=16">
+<link rel="stylesheet" href="css/liquid.css?v=6">
+<link rel="stylesheet" href="css/showfx.css?v=10">
+<link rel="stylesheet" href="css/theme.css?v=2">
+<script src="js/theme.js?v=1"></script>
+<link rel="stylesheet" href="css/glass.css?v=5">
+</head>
+<body>
+<script src="js/config.js"></script>
+<script src="js/fx.js?v=15"></script>
+<script src="js/guard.js"></script>
+<div id="siteNav"></div>
+<div class="page">
+  <div class="panel info-top" id="infoTop">
+    <div>
+      <span class="badge">⭐ Kepercayaan &amp; Testimoni</span>
+      <div class="rv-sum" id="rvSum" hidden><b id="rvAvg">0</b><div><div class="rv-st" id="rvStars"></div><small id="rvCnt"></small></div></div>
+      <ul class="it-trust">
+        <li><span>✅</span><span>100% Terpercaya &amp; Amanah</span></li>
+        <li><span>🧾</span><span>Bukti transfer wajib &amp; diverifikasi admin sebelum pesanan diproses</span></li>
+        <li><span>💳</span><span id="itPay">Pembayaran via QRIS</span></li>
+        <li><span>💬</span><span>Admin bisa dihubungi langsung via WhatsApp &amp; Telegram</span></li>
+      </ul>
+      <div class="rv-top" id="rvTop"></div>
+    </div>
+    <div>
+      <div class="idw"><div class="idw-sw"><div class="idw-as" id="idAs" role="button" tabindex="0" aria-label="Kartu ID owner, klik untuk membalik">
+        <div class="idw-face"><div class="idw-lan"><span>YANZIIOFFC • OWNER •</span></div><div class="idw-clip"></div><div class="idw-hole"></div>
+          <div class="idw-card"><div class="idw-f front idw-shine"><img src="img/owner.jpg?v=6" alt="Owner YANZII" width="268" height="280" loading="lazy"><h3>YANZII</h3><small>OWNER &amp; DEVELOPER</small><div class="idw-chips"><span class="p"><i>📱</i><b>Apps Prem</b><em style="--lv:95%"></em></span><span><i>🤖</i><b>Bot WA</b><em style="--lv:90%"></em></span><span><i>💻</i><b>Jasa Dev</b><em style="--lv:85%"></em></span></div></div></div></div>
+        <div class="idw-face back"><div class="idw-lan"><span>YANZIIOFFC • OWNER •</span></div><div class="idw-clip"></div><div class="idw-hole" style="background:#fff;border-color:#ccc"></div>
+          <div class="idw-card"><div class="idw-f bk"><h3>SCAN ME!</h3><p>Chat WhatsApp Admin</p><div class="idw-qr"><img id="idQr" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;data=https%3A%2F%2Fwa.me%2F6285842176747" alt="QR WhatsApp" width="170" height="170"></div><div class="h">@yanziioffc</div><a class="idw-btn" id="idWa" href="https://wa.me/6285842176747" target="_blank" rel="noopener">Buka WhatsApp →</a><small>Klik lagi untuk balik</small></div></div></div>
+      </div></div><div class="idw-hint">👆 Klik kartu untuk membalik</div></div>
+      <div class="row" style="margin-top:14px;justify-content:center"><a class="nb-btn" id="itWa" href="https://wa.me/6285842176747" target="_blank" rel="noopener">💬 WhatsApp</a><a class="nb-btn dark" href="https://t.me/yanziioffc" target="_blank" rel="noopener">✈️ Telegram</a></div>
+    </div>
+  <script>
+  (function(){ var as=document.getElementById('idAs'); if(!as) return; var S=window.SHOP||{};
+    function flip(e){ if(e&&e.target.closest&&e.target.closest('a')) return; as.classList.toggle('flipped'); }
+    as.addEventListener('click',flip); as.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } });
+    if(S.wa){ var u='https://wa.me/'+S.wa; document.getElementById('idWa').href=u; document.getElementById('idQr').src='https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(u); }
+  })();
+  </script>
+  </div>
+
+  <div id="sx">
+    <section class="sx-sec sx-hero">
+      <h1 class="sx-hd">YANZII<br>OFFC</h1>
+      <img class="im" src="https://files.catbox.moe/aub0sl.png" alt="yanziiOffc">
+      <div class="sx-hr"><p>Developer &amp; toko digital — app prem, script, hosting &amp; jasa dev 100% terpercaya ✨</p><a class="sx-pill" href="produk.html">🛍️ Order Sekarang</a></div>
+      <div class="sx-tiles"></div>
+    </section>
+    <section class="sx-sec sx-about">
+      <h2 class="sx-hd">Tentang Kami</h2>
+      <figure class="sx-me"><img src="img/owner-about.jpg?v=1" alt="YANZII, owner yanziiOffc" width="320" height="320" loading="lazy"><figcaption><b>YANZII</b><span>Owner &amp; Developer</span></figcaption></figure>
+      <p class="sx-tx">Hy, saya yanzii. Mau order app prem, script prem, atau jasa developer? Lihat dan order produk kami di halaman kategori. Website ini bersifat publik agar kamu mudah melihat produk kami — 100% terpercaya dan amanah. Terima kasih!</p>
+      <a class="sx-pill" href="kategori.html">🗂️ Lihat Kategori</a>
+      
+    </section>
+    <section class="sx-sec sx-lt">
+      <h2 class="sx-hd">Layanan</h2>
+      <div class="sx-svc" style="margin-top:70px"></div>
+    </section>
+    <section class="sx-sec sx-prod">
+      <h2 class="sx-hd">Produk</h2>
+      <div class="sx-stk"></div>
+    </section>
+    <section class="sx-sec sx-tes">
+      <h2 class="sx-hd">Kata Pelanggan</h2>
+      <div class="sx-tr"><div></div></div>
+    </section>
+    <section class="sx-sec sx-lt sx-ct">
+      <h2 class="sx-hd">Ayo<br>Hubungi<br>Kami</h2>
+      <div class="bt"><a class="sx-pill" href="https://wa.me/6285842176747" target="_blank" rel="noopener">WhatsApp</a><a class="sx-pill" href="https://t.me/yanziioffc" target="_blank" rel="noopener">Telegram</a></div>
+      
+      <div class="sx-ft"><nav><a href="produk.html">Toko</a><a href="kategori.html">Kategori</a><a href="faq.html">FAQ</a><a href="tools.html">Tools</a><a href="payment.html">Payment</a></nav></div>
+    </section>
+  </div>
+
+<h2 style="margin:36px 0 4px;font-size:26px;font-weight:800;letter-spacing:-.8px">Testimoni Pelanggan</h2>
+  <p class="sub">Bukti pembelian dan ulasan dari pelanggan yanziiOffc.</p>
+  <section class="panel" id="pfSec" style="margin-top:16px">
+    <h2>📸 Bukti Pembelian</h2>
+    <p class="sub" style="margin:8px 0 0" id="pfSub">Screenshot bukti pembelian pelanggan akan tampil di sini.</p>
+    <div class="pf-grid" id="pfGrid"></div>
+  </section>
+  <dialog id="pfBox" class="pf-box"><button type="button" class="pf-x" id="pfX" aria-label="Tutup">✕</button><img id="pfImg" alt="Bukti pembelian"><p id="pfCap"></p></dialog>
+  <script>
+  (function(){
+    var P=((window.SHOP||{}).proofs||[]).filter(function(p){ return p&&p.img; }), g=document.getElementById('pfGrid'), box=document.getElementById('pfBox');
+    if(!P.length){ g.innerHTML='<div class="pf-empty">🧾 Belum ada bukti yang ditampilkan.</div>'; return; }
+    document.getElementById('pfSub').textContent=P.length+' bukti pembelian dari pelanggan — ketuk untuk memperbesar.';
+    P.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.className='pf';
+      var im=document.createElement('img'); im.loading='lazy'; im.alt=p.caption||'Bukti pembelian'; im.src=p.img; b.appendChild(im);
+      var c=[p.caption,[p.name,p.date].filter(Boolean).join(' • ')].filter(Boolean); if(c.length){ var s=document.createElement('span'); s.textContent=c[0]; b.appendChild(s); }
+      b.onclick=function(){ document.getElementById('pfImg').src=p.img; document.getElementById('pfCap').textContent=c.join(' — '); if(box.showModal) box.showModal(); else box.setAttribute('open',''); };
+      g.appendChild(b); });
+    document.getElementById('pfX').onclick=function(){ box.close?box.close():box.removeAttribute('open'); };
+    box.addEventListener('click',function(e){ if(e.target===box) box.close(); });
+  })();
+  </script>
+
+
+  <section class="panel" id="rvSec">
+    <h2>Ulasan Pembeli</h2>
+    <p class="sub" style="margin:8px 0 0" id="rvSecSub">Belum ada ulasan. Sudah order? Jadilah yang pertama memberi ulasan.</p>
+    <div class="rv-grid" id="rvGrid"></div>
+    <details class="rv-form" id="rvForm">
+      <summary class="nb-btn" style="display:inline-block;cursor:pointer;margin-top:16px">✍️ Tulis Ulasan</summary>
+      <div class="rv-fbody">
+        <p class="sub" style="margin:0">Khusus pembeli dengan pesanan yang sudah lunas. Ulasan tampil setelah disetujui admin.</p>
+        <label>Nomor Invoice<input class="inp" id="rfId" placeholder="mis. YZ1A2B3C" autocomplete="off" maxlength="20"></label>
+        <label>Nomor WhatsApp saat order<input class="inp" id="rfPhone" inputmode="tel" placeholder="08xxxxxxxxxx" maxlength="16"></label>
+        <div class="rf-l">Rating<div class="rf-stars" id="rfStars" role="radiogroup" aria-label="Rating"></div></div>
+        <label>Ulasanmu<textarea class="inp" id="rfText" rows="3" maxlength="300" placeholder="Ceritakan pengalamanmu (min. 10 karakter)"></textarea></label>
+        <button class="nb-btn" id="rfSend" type="button">Kirim Ulasan</button>
+        <p class="sub" id="rfMsg" role="status" style="margin:0"></p>
+      </div>
+    </details>
+  </section>
+  <script>
+  (function(){
+    var S=window.SHOP||{}, g=function(i){ return document.getElementById(i); }, base=(S.gatewayUrl||'').replace(/\/+$/,'');
+    var fmt=function(n){ return Number(n).toLocaleString('id-ID'); };
+    function valid(r){ return r&&r.text&&r.rating>=1; }
+    function clear(el){ while(el.firstChild) el.removeChild(el.firstChild); }
+    function stars(n){ n=Math.round(n); return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n); }
+    if(S.wa&&g('itWa')) g('itWa').href='https://wa.me/'+S.wa;
+    if(S.ewallets&&S.ewallets.length&&g('itPay')) g('itPay').textContent='Pembayaran via QRIS, '+S.ewallets.map(function(w){ return w.name; }).filter(function(n,i,a){ return a.indexOf(n)===i; }).join(', ');
+
+    /* ---------- ulasan: manual (config.js) + yang disetujui admin (server) ---------- */
+    var MAN=(S.reviews||[]).filter(valid), SRV=[];
+    function card(r){ var d=document.createElement('div'); d.className='rv';
+      var h=document.createElement('div'); h.className='rv-h', a=document.createElement('div'); a.className='rv-av'; a.textContent=(r.name||'?').trim().charAt(0).toUpperCase();
+      var w=document.createElement('div'), n=document.createElement('b'), m=document.createElement('small'); n.textContent=r.name||'Pembeli'; m.textContent=[r.product,r.date].filter(Boolean).join(' • '); w.appendChild(n); w.appendChild(m); h.appendChild(a); h.appendChild(w);
+      var st=document.createElement('div'); st.className='rv-st'; st.textContent=stars(r.rating);
+      var p=document.createElement('p'); p.textContent=r.text; d.appendChild(h); d.appendChild(st); d.appendChild(p); return d; }
+    function renderReviews(){
+      var R=MAN.concat(SRV); clear(g('rvTop')); clear(g('rvGrid'));
+      if(!R.length){ g('rvSum').hidden=true; g('rvSecSub').textContent='Belum ada ulasan. Sudah order? Jadilah yang pertama memberi ulasan.'; return; }
+      var avg=R.reduce(function(a,r){ return a+Math.min(5,r.rating); },0)/R.length;
+      g('rvAvg').textContent=avg.toFixed(1); g('rvStars').textContent=stars(avg); g('rvCnt').textContent='dari '+R.length+' ulasan pembeli'; g('rvSum').hidden=false;
+      R.slice().sort(function(a,b){ return b.rating-a.rating||String(b.date||'').localeCompare(String(a.date||'')); }).slice(0,3).forEach(function(r){ g('rvTop').appendChild(card(r)); });
+      R.forEach(function(r){ g('rvGrid').appendChild(card(r)); });
+      if(window.sxReviews) window.sxReviews(R); g('rvSecSub').textContent=R.length+' ulasan • rating rata-rata '+avg.toFixed(1)+' / 5';
+    }
+    renderReviews();
+    if(base) fetch(base+'/reviews').then(function(r){ return r.json(); }).then(function(j){ SRV=(j.reviews||[]).filter(valid); renderReviews(); }).catch(function(){});
+
+    /* ---------- form ulasan ---------- */
+    var rate=0, box=g('rfStars');
+    for(var i=1;i<=5;i++){ (function(i){ var b=document.createElement('button'); b.type='button'; b.textContent='★'; b.setAttribute('role','radio'); b.setAttribute('aria-label',i+' bintang');
+      b.onclick=function(){ rate=i; [].forEach.call(box.children,function(x,k){ x.classList.toggle('on',k<i); }); }; box.appendChild(b); })(i); }
+    try{ var os=JSON.parse(localStorage.getItem('orders_v1')||'[]'), o=os.filter(function(x){ return x&&x.id; })[0];
+      if(o){ g('rfId').value=o.id; var ph=String(o.phone||''); g('rfPhone').value=ph.indexOf('62')===0?'0'+ph.slice(2):ph; } }catch(e){}
+    g('rfSend').onclick=function(){
+      var msg=g('rfMsg'), id=g('rfId').value.trim().toUpperCase(), ph=g('rfPhone').value.trim(), tx=g('rfText').value.trim();
+      if(!base){ msg.textContent='Fitur ulasan belum aktif (backend order belum tersambung).'; return; }
+      if(!id||!ph){ msg.textContent='Isi nomor invoice dan nomor WhatsApp saat order.'; return; }
+      if(!rate){ msg.textContent='Pilih rating bintang dulu.'; return; }
+      if(tx.length<10){ msg.textContent='Ulasan minimal 10 karakter.'; return; }
+      g('rfSend').disabled=true; msg.textContent='Mengirim…';
+      fetch(base+'/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,phone:ph,rating:rate,text:tx})})
+        .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+        .then(function(x){ if(x.ok){ msg.textContent='Terima kasih! Ulasanmu menunggu persetujuan admin.'; g('rfText').value=''; } else { msg.textContent=(x.j&&x.j.error)||'Gagal mengirim ulasan.'; g('rfSend').disabled=false; } })
+        .catch(function(){ msg.textContent='Koneksi bermasalah, coba lagi.'; g('rfSend').disabled=false; });
+    };
+  })();
+  </script>
+
+  <div class="panel"><h2>Contact Me</h2>
+    <p class="sub" style="margin:8px 0 14px">Tertarik jadi partner <b>yanzii</b>? Klik tombol di bawah:</p>
+    <div class="row"><a class="nb-btn" href="https://wa.me/6285842176747" target="_blank" rel="noopener">WhatsApp</a><a class="nb-btn" href="https://t.me/yanziioffc" target="_blank" rel="noopener">Telegram</a><a class="nb-btn" href="https://chat.whatsapp.com/Lm0X9ShmxNqGAAIPJzLC5f" target="_blank" rel="noopener">Group Marketplace</a><a class="nb-btn" href="https://whatsapp.com/channel/0029VbEjxo7FXUudygLnR01M" target="_blank" rel="noopener">Saluran WhatsApp</a></div></div>
+  <p class="footer-nb">© yanziiOffc — Developer</p>
+</div>
+<script src="js/nav.js"></script>
+<script src="js/showfx.js?v=7"></script>
+<script src="js/clock.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>yanziiOffc</title>
+<style>
+html,body{margin:0;height:100%;background:#0d1014;overflow:hidden}
+iframe#v{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent}
+#snd{position:fixed;left:14px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:10;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(22,28,36,.55);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);color:#fff;font-size:17px;line-height:1;
+  display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2)}
+</style>
+<script>try{if(localStorage.getItem('sx_theme')==='light')document.documentElement.style.background='#e6eaf0'}catch(e){}</script>
+</head><body>
+<iframe id="v" title="yanziiOffc" allow="autoplay; clipboard-write; web-share"></iframe>
+<button id="snd" type="button" aria-label="Suara musik" title="Suara musik">&#128266;</button>
+<audio id="bgm" src="sound/musik.m4a" loop preload="auto" playsinline></audio>
+<script>
+/* Cangkang situs: semua halaman dimuat di dalam iframe ini, jadi musik latar tidak putus saat pindah halaman. */
+(function(){
+  var f=document.getElementById('v'), a=document.getElementById('bgm'), b=document.getElementById('snd');
+  var KOFF='yz_snd_off', userOff=false, held=false, unlocked=false, holdT=0;
+  try{ userOff=localStorage.getItem(KOFF)==='1'; }catch(e){}
+  a.volume=.6;
+  function icon(){ b.innerHTML=(userOff||a.paused||a.muted)?'&#128263;':'&#128266;'; }
+  a.addEventListener('play',icon); a.addEventListener('pause',icon); a.addEventListener('volumechange',icon);
+
+  /* lanjut dari posisi terakhir bila situs dimuat ulang */
+  try{ var t0=parseFloat(sessionStorage.getItem('yz_t')||'0'); if(t0>0) a.addEventListener('loadedmetadata',function(){ try{ a.currentTime=t0%(a.duration||1e9); }catch(e){} },{once:true}); }catch(e){}
+  setInterval(function(){ try{ if(!a.paused) sessionStorage.setItem('yz_t',String(a.currentTime)); }catch(e){} },1000);
+
+  /* 1) coba putar langsung dengan suara; 2) bila diblokir browser, jalan dulu dalam keadaan senyap lalu bersuara begitu ada sentuhan pertama */
+  function start(){
+    if(userOff||held||document.visibilityState==='hidden') return;
+    a.muted=false;
+    var p=a.play();
+    if(p&&p.then) p.then(function(){ unlocked=true; detach(); icon(); }).catch(function(){
+      a.muted=true; var q=a.play(); if(q&&q.catch) q.catch(function(){}); icon(); });
+  }
+  function unlock(){
+    if(userOff||held||(unlocked&&!a.paused)) return;
+    a.muted=false; var p=a.play();
+    if(p&&p.then) p.then(function(){ unlocked=true; detach(); icon(); }).catch(function(){});
+  }
+  var EV=['pointerdown','touchstart','touchend','click','keydown'], docs=[];
+  function attach(d){ if(!d||docs.indexOf(d)>-1) return; docs.push(d); EV.forEach(function(e){ d.addEventListener(e,unlock,true); }); }
+  function detach(){ docs.forEach(function(d){ try{ EV.forEach(function(e){ d.removeEventListener(e,unlock,true); }); }catch(x){} }); docs=[]; }
+  attach(document);
+
+  b.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(userOff){ userOff=false; try{ localStorage.removeItem(KOFF); }catch(x){} a.muted=false; a.play().catch(function(){}); unlocked=true; }
+    else if(a.paused||a.muted){ a.muted=false; a.play().catch(function(){}); unlocked=true; }
+    else { userOff=true; try{ localStorage.setItem(KOFF,'1'); }catch(x){} a.pause(); }
+    icon();
+  });
+
+  /* halaman (mis. Al-Qur'an) bisa menjeda musik sementara saat memutar audio sendiri */
+  window.__yzShell={hold:function(on){
+    clearTimeout(holdT);
+    if(on){ held=true; a.pause(); }
+    else holdT=setTimeout(function(){ held=false; if(!userOff){ if(unlocked){ a.muted=false; a.play().catch(function(){}); } else start(); } },700);
+  }};
+
+  /* ---- routing: halaman dimuat di iframe, alamat di bilah browser mengikuti ---- */
+  function norm(h){
+    h=(h||'').replace(/^#/,''); try{ h=decodeURIComponent(h); }catch(e){}
+    if(!h) return 'index.html';
+    try{ var u=new URL(h,location.href); if(u.origin!==location.origin) return 'index.html';
+      var p=u.pathname.split('/').pop(); if(!/\.html$/i.test(p)||/^app\.html$/i.test(p)) return 'index.html';
+      return p+u.search+u.hash; }catch(e){ return 'index.html'; }
+  }
+  var cur=norm(location.hash);
+  f.src=cur;
+  f.addEventListener('load',function(){
+    try{
+      var l=f.contentWindow.location, d=f.contentDocument, p=l.pathname.split('/').pop()||'index.html';
+      cur=p+l.search+l.hash; history.replaceState(null,'','#'+cur);
+      document.title=d.title||'yanziiOffc';
+      if(!unlocked) attach(d);
+    }catch(e){ /* file:// atau lintas-asal: abaikan */ }
+  });
+  window.addEventListener('hashchange',function(){ var n=norm(location.hash); if(n!==cur){ cur=n; try{ f.contentWindow.location.replace(n); }catch(e){ f.src=n; } } });
+
+  /* berhenti saat pindah tab / aplikasi / keluar situs; lanjut otomatis saat kembali */
+  var resumeOnShow=false;
+  function away(){ if(!a.paused){ resumeOnShow=true; try{ sessionStorage.setItem('yz_t',String(a.currentTime)); }catch(e){} a.pause(); } }
+  function back(){ if(resumeOnShow&&!userOff&&!held){ resumeOnShow=false; var p=a.play(); if(p&&p.catch) p.catch(function(){ a.muted=true; a.play().catch(function(){}); }); } resumeOnShow=false; }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') away(); else back(); });
+  window.addEventListener('pagehide',away);
+  window.addEventListener('pageshow',function(e){ if(e.persisted) back(); });
+
+  a.addEventListener('canplay',function(){ if(!a.__started){ a.__started=true; start(); } });
+  start();
+  icon();
+})();
+</script>
+</body></html>
